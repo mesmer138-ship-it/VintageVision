@@ -27,6 +27,9 @@ Model = 'models/gemini-3.6-flash'
 def run_gemini(contents, content_type, labels):
     image_description = ", ".join(label['description'] for label in labels)
     prompt = f"""You are a vintage fashion expert. Analyze the clothing in this photo.
+                 If the photo does not show clothing, set era_primary to exactly "No clothing detected",
+                 set all list fields to empty lists, and briefly explain in the rationale.
+                 Style tags should describe the garments (cut, fabric, details), not the wearer or music subcultures.
                  Google Vision detected these labels: {image_description}
                  Return JSON with exactly these fields:
                 - era_primary: string, e.g. "1970s"
@@ -65,6 +68,13 @@ async def analyze(image: UploadFile = File(...)):
     labels = await run_in_threadpool(run_vision,contents)
     gemini_result = await run_in_threadpool(run_gemini, contents, image.content_type, labels)
     return{"filename":image.filename, "type":image.content_type, "size_bytes":len(contents), "labels":labels, "gemini_result":gemini_result}
+
+
+
+
+
+    
+
 
 
 
