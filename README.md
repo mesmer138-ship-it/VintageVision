@@ -2,6 +2,10 @@
 
 Upload a photo of an outfit and find out which decade it comes from, why, and where to find similar pieces.
 
+Live demo: https://vintagevision-1008140415294.us-west1.run.app/#upload
+
+
+
 
 <img width="467" height="756" alt="Example analysis result two" src="https://github.com/user-attachments/assets/aff02c53-5571-4a3c-982f-6ff43e5b0376" />
 
@@ -9,5 +13,5 @@ Upload a photo of an outfit and find out which decade it comes from, why, and wh
 
 
 
-Live demo: https://vintagevision-1008140415294.us-west1.run.app/#upload
+
 
