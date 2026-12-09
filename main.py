@@ -1,5 +1,12 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
+from fastapi import Request
+from slowapi import Limiter
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 from google.cloud import vision
 from google import genai
 from google.genai import types
@@ -8,6 +15,14 @@ import json
 import os
 
 app = FastAPI()
+limiter = Limiter(key_func = get_remote_address)
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_handler(request:Request, exc:RateLimitExceeded):
+    return JSONResponse(
+        status_code=429,
+        content={"detail":"Too many requests. Please wait a minute."}
+    )
+app.mount("/static",StaticFiles(directory="static"),name="static")
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 FALLBACK_RESULT = {
     "era_primary": "Unknown",
@@ -54,12 +69,17 @@ def run_vision(contents):
         description_list.append({"description":label.description, "score":round(label.score,2)})
     return description_list
 
+@app.get("/")
+def homepage():
+    return FileResponse("static/index.html")
+
 @app.get("/health")
 def health():
     return {"status":"ok"}
 
 @app.post("/analyze")
-async def analyze(image: UploadFile = File(...)):
+@limiter.limit("10/minute")
+async def analyze(request: Request, image: UploadFile = File(...)):
     if image.content_type not in(ALLOWED_TYPES):
         raise HTTPException(status_code=400,detail="Only JPEG, PNG or WebP images are allowed")
     contents = await image.read()
@@ -71,6 +91,9 @@ async def analyze(image: UploadFile = File(...)):
 
 
 
+
+
+    
 
 
     
