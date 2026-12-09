@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VintageVision</title>
+
+    <!-- Two fonts from Google Fonts: a dramatic serif for headings, a clean sans-serif for UI text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Colors in one place, reused below with var(--name) ---------- */
+        :root {
+            --cream: #f6f0e4;
+            --paper: #fffaf0;
+            --ink: #1f1a17;
+            --brown: #5a3e2b;
+            --rust: #b5532c;
+            --muted: #7a6d62;
+            --line: #e3d8c6;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: "Inter", system-ui, sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; }
+
+        /* ---------- Landing screen: the photo fills the whole screen ---------- */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-end;
+            /* Two layers: a dark fade (bottom-left darker) on top of the photo */
+            background:
+                linear-gradient(to top right, rgba(20, 14, 10, 0.85) 0%, rgba(20, 14, 10, 0.35) 55%, rgba(20, 14, 10, 0.1) 100%),
+                url("/static/hero.jpg") center 30% / cover no-repeat;
+        }
+
+        .hero-text {
+            padding: 0 6vw 10vh;
+            max-width: 720px;
+            color: var(--paper);
+        }
+
+        .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 0.8rem;
+            color: #f0b48f;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .hero h1 {
+            font-size: clamp(3.5rem, 9vw, 7.5rem);
+            line-height: 0.95;
+            margin: 16px 0;
+            color: var(--paper);
+        }
+
+        .hero h1 em { color: #f0b48f; }
+
+        .tagline {
+            font-size: 1.15rem;
+            color: rgba(255, 250, 240, 0.85);
+            max-width: 30rem;
+            margin: 0 0 32px;
+        }
+
+        .cta {
+            display: inline-block;
+            background: var(--paper);
+            color: var(--brown);
+            text-decoration: none;
+            padding: 14px 32px;
+            border-radius: 999px;
+            font-weight: 600;
+            transition: background 0.2s, color 0.2s;
+        }
+        .cta:hover { background: var(--rust); color: var(--paper); }
+
+        .credit {
+            position: absolute;
+            bottom: 10px;
+            right: 14px;
+            font-size: 0.7rem;
+            color: white;
+            opacity: 0.7;
+        }
+
+        /* ---------- Upload + results area ---------- */
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            text-align: center;
+            margin: 0 0 8px;
+            color: var(--brown);
+        }
+
+        .section-sub {
+            text-align: center;
+            color: var(--muted);
+            margin: 0 0 32px;
+        }
+
+        .card {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 10px 30px rgba(90, 62, 43, 0.08);
+        }
+
+        /* The real file input is hidden; the dashed label box below is what users click */
+        #photo { display: none; }
+
+        .dropzone {
+            display: block;
+            border: 2px dashed var(--line);
+            border-radius: 12px;
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            color: var(--muted);
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .dropzone:hover { border-color: var(--rust); background: var(--cream); }
+
+        #preview {
+            display: none;
+            max-height: 320px;
+            max-width: 100%;
+            margin: 0 auto 12px;
+            border-radius: 8px;
+        }
+
+        #analyze-btn {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            background: var(--brown);
+            color: var(--paper);
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        #analyze-btn:hover { background: var(--rust); }
+        #analyze-btn:disabled { opacity: 0.5; cursor: wait; }
+
+        #result { margin-top: 32px; }
+
+        .message {
+            text-align: center;
+            color: var(--muted);
+        }
+
+        /* ---------- Result pieces ---------- */
+        .era {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            text-align: center;
+            margin: 0;
+            color: var(--rust);
+        }
+
+        .era-label {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .result-card h3 {
+            margin: 28px 0 10px;
+            color: var(--brown);
+            font-size: 1.2rem;
+        }
+
+        /* Confidence bars */
+        .bar-row { margin-bottom: 10px; }
+        .bar-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        .bar {
+            height: 8px;
+            background: var(--line);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            background: var(--rust);
+            border-radius: 999px;
+        }
+
+        /* Style tags as little chips */
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag {
+            background: var(--cream);
+            border: 1px solid var(--line);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+        }
+
+        .tips { padding-left: 20px; margin: 0; }
+        .tips li { margin-bottom: 6px; }
+
+        /* Shopping searches */
+        .query {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .query-text { flex: 1 1 100%; font-weight: 500; }
+        .shop-link {
+            font-size: 0.85rem;
+            text-decoration: none;
+            color: var(--brown);
+            border: 1px solid var(--brown);
+            padding: 3px 12px;
+            border-radius: 999px;
+        }
+        .shop-link:hover { background: var(--brown); color: var(--paper); }
+
+        footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--muted);
+            padding: 30px 20px 50px;
+        }
+
+        /* ---------- Phones: stack the photo above the text ---------- */
+        @media (max-width: 800px) {
+            .hero { background-position: center, 40% center; }
+            .hero-text { padding: 0 24px 12vh; }
+            .card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero" role="img" aria-label="Three models in Yves Saint Laurent Mondrian dresses, 1966">
+        <div class="hero-text">
+            <p class="eyebrow">AI fashion historian</p>
+            <h1>Vintage<br><em>Vision</em></h1>
+            <p class="tagline">Upload a photo of any outfit and find out which decade it belongs to, why, and where to find pieces like it.</p>
+            <a href="#upload" class="cta">Try it ↓</a>
+        </div>
+        <span class="credit">Wikipedia</span>
+    </header>
+
+    <main id="upload">
+        <h2 class="section-title">Analyze an outfit</h2>
+        <p class="section-sub">JPEG, PNG or WebP, up to 10 MB.</p>
+
+        <div class="card">
+            <label for="photo" class="dropzone">
+                <img id="preview" alt="Your selected photo">
+                <span id="dropzone-text">Click to choose a photo</span>
+            </label>
+            <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+            <button id="analyze-btn">Analyze</button>
+        </div>
+
+        <div id="result"></div>
+    </main>
+
+    <footer>
+        Built with FastAPI, Google Cloud Vision and Gemini.
+    </footer>
+
+<script>
+    const SHOP_SITES = [
+        { name: "eBay",  url: "https://www.ebay.com/sch/i.html?_nkw=" },
+        { name: "Etsy",  url: "https://www.etsy.com/search?q=" },
+        { name: "Depop", url: "https://www.depop.com/search/?q=" },
+    ];
+
+    const photoInput = document.getElementById("photo");
+    const button = document.getElementById("analyze-btn");
+    const result = document.getElementById("result");
+    const preview = document.getElementById("preview");
+    const dropzoneText = document.getElementById("dropzone-text");
+
+    // Small helper: create an element, optionally give it a class and text, return it
+    function make(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined) el.textContent = text;
+        return el;
+    }
+
+    // Show a preview of the chosen photo as soon as one is picked
+    photoInput.addEventListener("change", () => {
+        const file = photoInput.files[0];
+        if (!file) return;
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+        dropzoneText.textContent = file.name + " (click to change)";
+    });
+
+    button.addEventListener("click", async () => {
+        const file = photoInput.files[0];
+        if (!file) {
+            result.replaceChildren(make("p", "message", "Please choose a photo first."));
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("image", file);
+
+        button.disabled = true;
+        button.textContent = "Analyzing...";
+        result.replaceChildren(make("p", "message", "Looking closely at the cut, fabric and details..."));
+
+        try {
+            const response = await fetch("/analyze", { method: "POST", body: formData });
+            const data = await response.json();
+
+            if (!response.ok) {
+                result.replaceChildren(make("p", "message", data.detail || "Something went wrong. Please try again."));
+                return;
+            }
+
+            const analysis = data.gemini_result;
+            const card = make("div", "card result-card");
+
+            // Era
+            card.appendChild(make("p", "era-label", "Best guess"));
+            card.appendChild(make("h2", "era", analysis.era_primary));
+
+            // Top 3 guesses as confidence bars
+            if (analysis.top3_candidates.length > 0) {
+                card.appendChild(make("h3", null, "Confidence"));
+                for (const c of analysis.top3_candidates) {
+                    const percent = Math.round(c.confidence * 100);
+                    const row = make("div", "bar-row");
+                    const top = make("div", "bar-top");
+                    top.appendChild(make("span", null, c.era));
+                    top.appendChild(make("span", null, percent + "%"));
+                    const bar = make("div", "bar");
+                    const fill = make("div", "bar-fill");
+                    fill.style.width = percent + "%";
+                    bar.appendChild(fill);
+                    row.appendChild(top);
+                    row.appendChild(bar);
+                    card.appendChild(row);
+                }
+            }
+
+            // Style tags as chips
+            if (analysis.style_tags.length > 0) {
+                card.appendChild(make("h3", null, "Style"));
+                const tags = make("div", "tags");
+                for (const tag of analysis.style_tags) {
+                    tags.appendChild(make("span", "tag", tag));
+                }
+                card.appendChild(tags);
+            }
+
+            // Rationale
+            card.appendChild(make("h3", null, "Why"));
+            card.appendChild(make("p", null, analysis.rationale));
+
+            // Shopping tips
+            if (analysis.shopping_tips.length > 0) {
+                card.appendChild(make("h3", null, "Shopping tips"));
+                const tipsList = make("ul", "tips");
+                for (const tip of analysis.shopping_tips) {
+                    tipsList.appendChild(make("li", null, tip));
+                }
+                card.appendChild(tipsList);
+            }
+
+            // Shopping search links
+            if (analysis.search_queries.length > 0) {
+                card.appendChild(make("h3", null, "Find similar"));
+                for (const query of analysis.search_queries) {
+                    const row = make("div", "query");
+                    row.appendChild(make("span", "query-text", query));
+                    for (const site of SHOP_SITES) {
+                        const link = make("a", "shop-link", site.name);
+                        link.href = site.url + encodeURIComponent(query);
+                        link.target = "_blank";
+                        link.rel = "noopener";
+                        row.appendChild(link);
+                    }
+                    card.appendChild(row);
+                }
+            }
+
+            result.replaceChildren(card);
+            result.scrollIntoView({ behavior: "smooth" });
+
+        } catch (err) {
+            result.replaceChildren(make("p", "message", "Something went wrong. Please try again."));
+        } finally {
+            button.disabled = false;
+            button.textContent = "Analyze";
+        }
+    });
+</script>
+</body>
+</html>
