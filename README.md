@@ -25,7 +25,7 @@ flowchart LR
 
 1. The browser uploads an image to the FastAPI `/analyze` endpoint.
 2. The backend validates file type and size, then applies per-IP rate limiting.
-3. 3. Google Cloud Vision extracts clothing labels from the image.
+3. Google Cloud Vision extracts clothing labels from the image.
 4. Gemini analyzes the image and returns structured JSON containing era predictions, style tags, rationale, and shopping suggestions.
 5. The backend validates the response and provides a fallback if parsing fails.
 
