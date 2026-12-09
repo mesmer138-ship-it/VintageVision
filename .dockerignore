@@ -1,0 +1,6 @@
+.vevn/
+.env
+__pycache__/
+.git/
+*_test.py
+test.jpg
