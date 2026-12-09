@@ -25,7 +25,7 @@ flowchart LR
 
 1. The browser uploads an image to the FastAPI `/analyze` endpoint.
 2. The backend validates file type and size, then applies per-IP rate limiting.
-3. Google Cloud Vision extracts clothing labels, filtering out labels below 0.7 confidence.
+3. 3. Google Cloud Vision extracts clothing labels from the image.
 4. Gemini analyzes the image and returns structured JSON containing era predictions, style tags, rationale, and shopping suggestions.
 5. The backend validates the response and provides a fallback if parsing fails.
 
@@ -39,7 +39,7 @@ flowchart LR
 ## Engineering decisions
 
 - **Vision + Gemini:** Vision provides structured image labels; Gemini uses the image and labels for era analysis.
-- **Reliable output:** JSON parsing, fallback responses, and backend-enforced clothing detection prevent malformed model output from breaking the frontend.
+- **Reliable output:** JSON-mode responses, parsing with a fallback, and prompt rules for non-clothing photos keep malformed model output from breaking the frontend.
 - **Security:** File validation, rate limiting, and Google Secret Manager protect the application and API credentials.
 - **Cost control:** Cloud Run instance limits, API free-tier usage, and budget alerts help manage operating costs.
 - **Search links:** The frontend builds eBay, Etsy, and Depop search URLs from model-generated phrases rather than relying on potentially fabricated URLs.
