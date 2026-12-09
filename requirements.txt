@@ -1,0 +1,7 @@
+fastapi==0.165.2
+google-cloud-vision==3.16.0
+google-genai==3.8.0
+python-dotenv==1.2.4
+python-multipart==0.0.34
+slowapi==0.1.10
+uvicorn==0.56.0
