@@ -7,11 +7,17 @@ Live demo: https://vintagevision-1008140415294.us-west1.run.app/#upload
 
 
 
-<img width="467" height="756" alt="Example analysis result two" src="https://github.com/user-attachments/assets/aff02c53-5571-4a3c-982f-6ff43e5b0376" />
-
-<img width="416" height="314" alt="Example analysis result one" src="https://github.com/user-attachments/assets/28133ca0-6823-45a4-a57d-c38c7ae3f921" />
 
 
+
+<img width="360" height="286" alt="Image" src="https://github.com/user-attachments/assets/710d0917-495e-4718-a5fc-a4c109b7ad83" />
+
+
+
+
+
+
+<img width="366" height="737" alt= "Analysis" src="https://github.com/user-attachments/assets/3c9f9510-6c53-4c2e-a725-48f6a5f78b84" />
 
 
 
